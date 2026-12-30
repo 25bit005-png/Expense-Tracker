@@ -51,6 +51,7 @@
     periodPrev: $("#period-prev"),
     periodNext: $("#period-next"),
     periodMode: $("#period-mode"),
+    themeToggleBtn: $("#theme-toggle-btn"),
     mobileAddBtn: $("#mobile-add-btn"),
     exportCsvBtn: $("#export-csv-btn"),
     openSettingsBtn: $("#open-settings-btn"),
@@ -498,6 +499,12 @@
     syncThemeUI();
   }
 
+  function getRenderedScheme() {
+    const metaContent = document.querySelector('meta[name="color-scheme"]')?.content;
+    if (metaContent === "light" || metaContent === "dark") return metaContent;
+    return colorSchemeMQ.matches ? "dark" : "light";
+  }
+
   function syncThemeUI() {
     const stored = readStoredScheme();
     const radio = document.querySelector(`input[name="theme"][value="${stored}"]`);
@@ -505,6 +512,13 @@
     const osState = colorSchemeMQ.matches ? "dark" : "light";
     dom.themeSystemHint.textContent = `Currently ${osState}`;
   }
+
+  dom.themeToggleBtn.addEventListener("click", () => {
+    const target = getRenderedScheme() === "dark" ? "light" : "dark";
+    const osScheme = colorSchemeMQ.matches ? "dark" : "light";
+    // Return to system default when toggling back to match the OS preference.
+    applyColorScheme(target === osScheme ? "system" : target, true);
+  });
 
   /* ------------------------------------------------------------------------
      Reusable Confirmation Dialog
